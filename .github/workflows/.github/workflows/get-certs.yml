@@ -1,0 +1,22 @@
+name: Download Russian CA certificates
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download certificates
+        run: |
+          mkdir -p certs
+          curl -fL https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt -o certs/russian_trusted_root_ca_pem.crt
+          curl -fL https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt -o certs/russian_trusted_sub_ca_pem.crt
+          grep -q "BEGIN CERTIFICATE" certs/russian_trusted_root_ca_pem.crt
+          grep -q "BEGIN CERTIFICATE" certs/russian_trusted_sub_ca_pem.crt
+
+      - name: Upload certificates
+        uses: actions/upload-artifact@v4
+        with:
+          name: russian-ca-certificates
+          path: certs/
